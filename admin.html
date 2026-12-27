@@ -1,121 +1,30 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#050505">
-<title>PRINCE X MODS | Admin</title>
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRINCE X MODS Admin</title>
 <style>
-:root{--yellow:#ffd000;--black:#050505;--white:#f6f6f6}
-*{box-sizing:border-box}
-body{margin:0;background:#f4f6ed;color:var(--white);font-family:Arial,sans-serif}
-.shell{max-width:720px;margin:8px auto;background:var(--black);border:3px solid var(--yellow);border-radius:23px;padding:20px 15px 28px;min-height:100vh;box-shadow:0 0 20px #ffd00025}
-h1,h2{text-align:center;color:var(--yellow)}
-label{display:block;margin-top:12px}
-input{width:100%;padding:12px;margin:6px 0 12px;border-radius:9px;border:1px solid #555;background:#222;color:white;font:15px Arial}
-button{padding:11px 15px;border:0;border-radius:9px;background:var(--yellow);color:#111;font-weight:bold;margin:5px 4px 5px 0}
-.secondary{background:#333;color:white;border:1px solid #777}
-.item{border:1px solid #444;border-radius:10px;padding:12px;margin:10px 0;overflow-wrap:anywhere}
-.item strong{color:var(--yellow)}
-.note,.status{font-size:12px;color:#aaa;line-height:1.5}
-#editor{display:none}
-</style>
-</head>
-<body>
-<main class="shell">
-<h1>亗 PRINCE X MODS</h1>
-<h2>🔐 ADMIN DASHBOARD</h2>
-<div id="login">
-  <label>Admin email</label><input id="email" type="email" placeholder="Your Firebase Auth email">
-  <label>Password</label><input id="password" type="password" placeholder="Firebase Auth password">
-  <button onclick="login()">Login</button>
-  <p class="note">Use the account you created in Firebase Authentication → Users. This panel requires Firebase sign-in and Firestore rules.</p>
-</div>
-<div id="editor">
-  <p class="status" id="signedIn"></p>
-  <label>Download button title</label><input id="title" placeholder="Example: Download Smooth Cam">
-  <label>Direct download URL</label><input id="url" type="url" placeholder="https://example.com/file.apk">
-  <button onclick="addItem()">＋ Add download button</button>
-  <button class="secondary" onclick="logout()">Logout</button>
-  <div id="manageList"></div>
-</div>
-<p class="status" id="status"></p>
-<p class="note">Important: Firestore Rules must restrict write access to your Admin UID. Do not rely on a password or hidden URL alone.</p>
-</main>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script>
-const firebaseConfig = {
-  apiKey: "AIzaSyBMxlJYhst8mVfRvuTMMhZqOiGu7bP78Co",
-  authDomain: "prince-x-mods-e54ae.firebaseapp.com",
-  projectId: "prince-x-mods-e54ae",
-  storageBucket: "prince-x-mods-e54ae.firebasestorage.app",
-  messagingSenderId: "353979873328",
-  appId: "1:353979873328:web:7d7ec84c25a33af4d895f5",
-  measurementId: "G-PYVF1Z2VR8"
-};
-firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth();
-const db=firebase.firestore();
-
-// Replace this with your Firebase Authentication user's UID.
-// Firestore Rules below are the real security boundary.
-const ADMIN_UID = "WNPCOp1J5MOBw9eG2RUIwo49dE43";
-
-function setStatus(message){document.getElementById("status").textContent=message;}
-function login(){
-  const email=document.getElementById("email").value.trim();
-  const password=document.getElementById("password").value;
-  if(!email||!password){setStatus("Enter email and password.");return;}
-  auth.signInWithEmailAndPassword(email,password).then(cred=>{
-    if(cred.user.uid!==ADMIN_UID){
-      auth.signOut();
-      setStatus("This account is not the authorized admin.");
-      return;
-    }
-    document.getElementById("login").style.display="none";
-    document.getElementById("editor").style.display="block";
-    document.getElementById("signedIn").textContent="Signed in as "+cred.user.email;
-    loadItems();
-  }).catch(error=>setStatus(error.message));
-}
-function logout(){
-  auth.signOut();
-  document.getElementById("editor").style.display="none";
-  document.getElementById("login").style.display="block";
-  setStatus("Logged out.");
-}
-function addItem(){
-  const title=document.getElementById("title").value.trim();
-  const url=document.getElementById("url").value.trim();
-  if(!title||!url){setStatus("Enter both title and URL.");return;}
-  if(!/^https:\/\//i.test(url)){setStatus("Use a full https:// download URL.");return;}
-  db.collection("downloads").add({title,url,createdAt:firebase.firestore.FieldValue.serverTimestamp()})
-  .then(()=>{document.getElementById("title").value="";document.getElementById("url").value="";setStatus("Download button added to public website.");loadItems();})
-  .catch(error=>setStatus("Save failed: "+error.message));
-}
-function loadItems(){
-  db.collection("downloads").orderBy("createdAt","desc").get().then(snapshot=>{
-    const box=document.getElementById("manageList");box.innerHTML="";
-    snapshot.forEach(doc=>{
-      const item=doc.data(),div=document.createElement("div");div.className="item";
-      const name=document.createElement("strong");name.textContent=item.title||"Untitled";
-      const link=document.createElement("p");link.className="note";link.textContent=item.url||"";
-      const del=document.createElement("button");del.className="secondary";del.textContent="Delete";
-      del.onclick=()=>{if(confirm("Delete this download button?"))db.collection("downloads").doc(doc.id).delete().then(loadItems).catch(e=>setStatus(e.message));};
-      div.append(name,link,del);box.appendChild(div);
-    });
-  }).catch(error=>setStatus("Could not load list: "+error.message));
-}
-auth.onAuthStateChanged(user=>{
-  if(user && user.uid===ADMIN_UID){
-    document.getElementById("login").style.display="none";
-    document.getElementById("editor").style.display="block";
-    document.getElementById("signedIn").textContent="Signed in as "+user.email;
-    loadItems();
-  }
-});
-</script>
-</body>
-</html>
+*{box-sizing:border-box}body{margin:0;background:#eee;color:#fff;font-family:Arial}.wrap{max-width:800px;margin:10px auto;background:#050505;border:3px solid #ffd000;border-radius:20px;padding:16px}h1,h2{color:#ffd000;text-align:center}.panel{background:#111;border:1px solid #444;border-radius:14px;padding:14px;margin:12px 0}label{display:block;margin:10px 0 5px}input,textarea,select{width:100%;padding:12px;background:#222;color:#fff;border:1px solid #555;border-radius:8px;margin-bottom:8px}input[type=color]{height:48px}button{padding:11px 14px;border:0;border-radius:8px;background:#ffd000;color:#111;font-weight:bold;margin:4px}button.del{background:#a22;color:white}.item{border:1px solid #444;padding:10px;border-radius:8px;margin:8px 0;overflow-wrap:anywhere}.note{font-size:12px;color:#aaa;line-height:1.5}#panel{display:none}.status{color:#ffd000;overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:480px){.grid{grid-template-columns:1fr}}
+</style></head><body><main class="wrap"><h1>亗 PRINCE X MODS</h1><h2>🎛️ WEBSITE CUSTOM ADMIN</h2>
+<section class="panel" id="loginBox"><label>Admin Email</label><input id="email" type="email"><label>Password</label><input id="password" type="password"><button onclick="login()">Login</button><p class="note">Firebase Authentication account ব্যবহার করো।</p></section>
+<section id="panel">
+<div class="panel"><h2>🎨 Website Design</h2>
+<label>Website Name</label><input id="siteTitle" value="PRINCE X MODS">
+<label>Welcome Text</label><input id="welcome" value="WELCOME TO MY OFFICIAL PROFILE!">
+<label>Download Heading</label><input id="heading" value="MY ALL FILES DOWNLOAD BUTTON">
+<label>Footer Text</label><input id="footer" value="Official Download Profile">
+<div class="grid"><div><label>Page Background</label><input id="pageColor" type="color" value="#f4f6ed"></div><div><label>Website Card</label><input id="cardColor" type="color" value="#050505"></div><div><label>Button Color</label><input id="buttonColor" type="color" value="#ffd000"></div><div><label>Text Color</label><input id="textColor" type="color" value="#f6f6f6"></div><div><label>Border/Accent</label><input id="accentColor" type="color" value="#ffd000"></div></div>
+<label>Avatar image URL</label><input id="avatarUrl" placeholder="https://.../avatar.jpg">
+<label>Notice / Announcement</label><textarea id="notice" rows="3"></textarea><label>Notice URL (optional)</label><input id="noticeUrl" placeholder="https://...">
+<button onclick="saveSettings()">Save Website Customization</button><button onclick="loadSettings()">Load Saved Design</button></div>
+<div class="panel"><h2>📥 Download Buttons</h2><label>Button Title</label><input id="itemTitle" placeholder="Download My App"><label>Direct Download URL</label><input id="itemUrl" placeholder="https://...apk"><button onclick="addItem()">Add Download Button</button><div id="items"></div></div>
+<button onclick="logout()">Logout</button><p class="note">Firestore rules-এ Admin UID whitelist করা আবশ্যক। শুধু HTML-এ UID/password রাখা নিরাপদ নয়।</p></section><p id="status" class="status"></p></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script>
+const firebaseConfig={apiKey:"AIzaSyBMxlJYhst8mVfRvuTMMhZqOiGu7bP78Co",authDomain:"prince-x-mods-e54ae.firebaseapp.com",projectId:"prince-x-mods-e54ae",storageBucket:"prince-x-mods-e54ae.firebasestorage.app",messagingSenderId:"353979873328",appId:"1:353979873328:web:7d7ec84c25a33af4d895f5",measurementId:"G-PYVF1Z2VR8"};
+firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.firestore();
+const ADMIN_UID="PASTE_ADMIN_UID_HERE";
+function msg(t){document.getElementById("status").textContent=t}
+function login(){auth.signInWithEmailAndPassword(email.value.trim(),password.value).then(c=>{if(c.user.uid!==ADMIN_UID){auth.signOut();msg("এই account Admin UID নয়।");return}loginBox.style.display="none";panel.style.display="block";loadSettings();loadItems();msg("Login success!")}).catch(e=>msg(e.message))}
+function logout(){auth.signOut();panel.style.display="none";loginBox.style.display="block";msg("Logged out")}
+function saveSettings(){let s={siteTitle:siteTitle.value,welcome:welcome.value,heading:heading.value,footer:footer.value,pageColor:pageColor.value,cardColor:cardColor.value,buttonColor:buttonColor.value,textColor:textColor.value,accentColor:accentColor.value,avatarUrl:avatarUrl.value,notice:notice.value,noticeUrl:noticeUrl.value};db.collection("siteSettings").doc("main").set(s,{merge:true}).then(()=>msg("Design saved!")).catch(e=>msg(e.message))}
+function loadSettings(){db.collection("siteSettings").doc("main").get().then(d=>{if(d.exists){let s=d.data();Object.keys(s).forEach(k=>{if(document.getElementById(k))document.getElementById(k).value=s[k]})}msg("Settings loaded")}).catch(e=>msg(e.message))}
+function addItem(){let t=itemTitle.value.trim(),u=itemUrl.value.trim();if(!t||!u||!u.startsWith("https://"))return msg("Title ও https URL দাও");db.collection("downloads").add({title:t,url:u,createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(()=>{itemTitle.value="";itemUrl.value="";msg("Download added!");loadItems()}).catch(e=>msg(e.message))}
+function loadItems(){db.collection("downloads").orderBy("createdAt","desc").get().then(s=>{items.innerHTML="";s.forEach(d=>{let x=d.data(),div=document.createElement("div");div.className="item";let n=document.createElement("b");n.textContent=x.title;let p=document.createElement("p");p.textContent=x.url;let b=document.createElement("button");b.className="del";b.textContent="Delete";b.onclick=()=>{if(confirm("Delete this item?"))db.collection("downloads").doc(d.id).delete().then(loadItems).catch(e=>msg(e.message))};div.append(n,p,b);items.append(div)})}).catch(e=>msg(e.message))}
+auth.onAuthStateChanged(u=>{if(u&&u.uid===ADMIN_UID){loginBox.style.display="none";panel.style.display="block";loadSettings();loadItems()}});
+</script></body></html>
