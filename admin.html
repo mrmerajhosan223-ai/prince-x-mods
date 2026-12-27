@@ -18,7 +18,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script>
 const firebaseConfig={apiKey:"AIzaSyBMxlJYhst8mVfRvuTMMhZqOiGu7bP78Co",authDomain:"prince-x-mods-e54ae.firebaseapp.com",projectId:"prince-x-mods-e54ae",storageBucket:"prince-x-mods-e54ae.firebasestorage.app",messagingSenderId:"353979873328",appId:"1:353979873328:web:7d7ec84c25a33af4d895f5",measurementId:"G-PYVF1Z2VR8"};
 firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.firestore();
-const ADMIN_UID="PASTE_ADMIN_UID_HERE";
+const ADMIN_UID="WNPCOp1J5MOBw9eG2RUIwo49dE43";
 function msg(t){document.getElementById("status").textContent=t}
 function login(){auth.signInWithEmailAndPassword(email.value.trim(),password.value).then(c=>{if(c.user.uid!==ADMIN_UID){auth.signOut();msg("এই account Admin UID নয়।");return}loginBox.style.display="none";panel.style.display="block";loadSettings();loadItems();msg("Login success!")}).catch(e=>msg(e.message))}
 function logout(){auth.signOut();panel.style.display="none";loginBox.style.display="block";msg("Logged out")}
