@@ -1,34 +1,380 @@
-<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRINCE X MODS Admin</title>
+
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PRINCE X MODS Admin</title>
+
 <style>
-*{box-sizing:border-box}body{margin:0;background:#eee;color:#fff;font-family:Arial}.wrap{max-width:800px;margin:10px auto;background:#050505;border:3px solid #ffd000;border-radius:20px;padding:16px}h1,h2{color:#ffd000;text-align:center}.panel{background:#111;border:1px solid #444;border-radius:14px;padding:14px;margin:12px 0}label{display:block;margin:10px 0 5px}input,textarea,select{width:100%;padding:12px;background:#222;color:#fff;border:1px solid #555;border-radius:8px;margin-bottom:8px}input[type=color]{height:48px}button{padding:11px 14px;border:0;border-radius:8px;background:#ffd000;color:#111;font-weight:bold;margin:4px}button.del{background:#a22;color:white}.item{border:1px solid #444;padding:10px;border-radius:8px;margin:8px 0;overflow-wrap:anywhere}.note{font-size:12px;color:#aaa;line-height:1.5}#panel{display:none}.status{color:#ffd000;overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:480px){.grid{grid-template-columns:1fr}}
-</style></head><body><main class="wrap"><h1>亗 PRINCE X MODS</h1><h2>🎛️ WEBSITE CUSTOM ADMIN</h2>
-<section class="panel" id="loginBox"><label>Admin Email</label><input id="email" type="email"><label>Password</label><input id="password" type="password"><button onclick="login()">Login</button><p class="note">Firebase Authentication account ব্যবহার করো।</p></section>
+*{box-sizing:border-box}
+body{margin:0;background:#eee;color:#fff;font-family:Arial}
+.wrap{max-width:800px;margin:10px auto;background:#050505;border:3px solid #ffd000;border-radius:20px;padding:16px}
+h1,h2{color:#ffd000;text-align:center}
+.panel{background:#111;border:1px solid #444;border-radius:14px;padding:14px;margin:12px 0}
+label{display:block;margin:10px 0 5px}
+input,textarea,select{width:100%;padding:12px;background:#222;color:#fff;border:1px solid #555;border-radius:8px;margin-bottom:8px}
+input[type=color]{height:48px}
+button{padding:11px 14px;border:0;border-radius:8px;background:#ffd000;color:#111;font-weight:bold;margin:4px}
+button.del{background:#a22;color:white}
+.item{border:1px solid #444;padding:10px;border-radius:8px;margin:8px 0;overflow-wrap:anywhere}
+.note{font-size:12px;color:#aaa;line-height:1.5}
+#panel{display:none}
+.status{color:#ffd000;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:480px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+
+<body>
+<main class="wrap">
+<h1>亗 PRINCE X MODS</h1>
+<h2>🎛️ WEBSITE CUSTOM ADMIN</h2>
+
+<section class="panel" id="loginBox">
+<label>Admin Email</label>
+<input id="email" type="email">
+
+<label>Password</label>
+<input id="password" type="password">
+
+<button onclick="login()">Login</button>
+<p class="note">Firebase Authentication account ব্যবহার করো।</p>
+</section>
+
 <section id="panel">
-<div class="panel"><h2>🎨 Website Design</h2>
-<label>Website Name</label><input id="siteTitle" value="PRINCE X MODS">
-<label>Welcome Text</label><input id="welcome" value="WELCOME TO MY OFFICIAL PROFILE!">
-<label>Download Heading</label><input id="heading" value="MY ALL FILES DOWNLOAD BUTTON">
-<label>Footer Text</label><input id="footer" value="Official Download Profile">
-<div class="grid"><div><label>Page Background</label><input id="pageColor" type="color" value="#f4f6ed"></div><div><label>Website Card</label><input id="cardColor" type="color" value="#050505"></div><div><label>Button Color</label><input id="buttonColor" type="color" value="#ffd000"></div><div><label>Text Color</label><input id="textColor" type="color" value="#f6f6f6"></div><div><label>Border/Accent</label><input id="accentColor" type="color" value="#ffd000"></div></div>
-<label>Avatar image URL</label><input id="avatarUrl" placeholder="https://.../avatar.jpg">
-<label>Notice / Announcement</label><textarea id="notice" rows="3"></textarea><label>Notice URL (optional)</label><input id="noticeUrl" placeholder="https://...">
-<button onclick="saveSettings()">Save Website Customization</button><button onclick="loadSettings()">Load Saved Design</button></div>
-<div class="panel"><h2>📥 Download Buttons</h2><label>Button Title</label><input id="itemTitle" placeholder="Download My App"><label>Direct Download URL (MediaFire / Drive / URL)</label><input id="itemUrl" placeholder="https://...">
-<label>অথবা APK / ZIP ফাইল সরাসরি Upload করো</label><input id="uploadFile" type="file" accept=".apk,.zip,.xapk,.apks,application/vnd.android.package-archive,application/zip">
-<p class="note">Upload করলে Firebase Storage-এ ফাইল যাবে এবং ওয়েবসাইটে সরাসরি ডাউনলোড বাটন তৈরি হবে। সর্বোচ্চ ফাইল সাইজ 100 MB। Storage চালু/বিলিং সেটআপ প্রয়োজন হতে পারে।</p>
-<button onclick="addItem()">Add Link</button><button onclick="uploadAndAdd()">Upload File & Add Download</button><div id="items"></div></div>
-<button onclick="logout()">Logout</button><p class="note">Firestore rules-এ Admin UID whitelist করা আবশ্যক। শুধু HTML-এ UID/password রাখা নিরাপদ নয়।</p></section><p id="status" class="status"></p></main>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script><script>
-const firebaseConfig={apiKey:"AIzaSyBMxlJYhst8mVfRvuTMMhZqOiGu7bP78Co",authDomain:"prince-x-mods-e54ae.firebaseapp.com",projectId:"prince-x-mods-e54ae",storageBucket:"prince-x-mods-e54ae.firebasestorage.app",messagingSenderId:"353979873328",appId:"1:353979873328:web:7d7ec84c25a33af4d895f5",measurementId:"G-PYVF1Z2VR8"};
-firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.firestore(),storage=firebase.storage();
+
+<div class="panel">
+<h2>🎨 Website Design</h2>
+
+<label>Website Name</label>
+<input id="siteTitle" value="PRINCE X MODS">
+
+<label>Welcome Text</label>
+<input id="welcome" value="WELCOME TO MY OFFICIAL PROFILE!">
+
+<label>Download Heading</label>
+<input id="heading" value="MY ALL FILES DOWNLOAD BUTTON">
+
+<label>Footer Text</label>
+<input id="footer" value="Official Download Profile">
+
+<div class="grid">
+<div>
+<label>Page Background</label>
+<input id="pageColor" type="color" value="#f4f6ed">
+</div>
+
+<div>
+<label>Website Card</label>
+<input id="cardColor" type="color" value="#050505">
+</div>
+
+<div>
+<label>Button Color</label>
+<input id="buttonColor" type="color" value="#ffd000">
+</div>
+
+<div>
+<label>Text Color</label>
+<input id="textColor" type="color" value="#f6f6f6">
+</div>
+
+<div>
+<label>Border/Accent</label>
+<input id="accentColor" type="color" value="#ffd000">
+</div>
+</div>
+
+<label>Avatar image URL</label>
+<input id="avatarUrl" placeholder="https://.../avatar.jpg">
+
+<label>Notice / Announcement</label>
+<textarea id="notice" rows="3"></textarea>
+
+<label>Notice URL (optional)</label>
+<input id="noticeUrl" placeholder="https://...">
+
+<button onclick="saveSettings()">Save Website Customization</button>
+<button onclick="loadSettings()">Load Saved Design</button>
+</div>
+
+<div class="panel">
+<h2>📥 Download Buttons</h2>
+
+<label>Button Title</label>
+<input id="itemTitle" placeholder="Download My App">
+
+<label>Direct Download URL (MediaFire / Drive / URL)</label>
+<input id="itemUrl" placeholder="https://...">
+
+<label>অথবা APK / ZIP ফাইল সরাসরি Upload করো</label>
+<input id="uploadFile" type="file" accept=".apk,.zip,.xapk,.apks,application/vnd.android.package-archive,application/zip">
+
+<p class="note">
+Upload করলে Firebase Storage-এ ফাইল যাবে এবং ওয়েবসাইটে সরাসরি ডাউনলোড বাটন তৈরি হবে।
+সর্বোচ্চ ফাইল সাইজ 100 MB। Storage চালু/বিলিং সেটআপ প্রয়োজন হতে পারে।
+</p>
+
+<button onclick="addItem()">Add Link</button>
+<button onclick="uploadAndAdd()">Upload File & Add Download</button>
+
+<div id="items"></div>
+</div>
+
+<button onclick="logout()">Logout</button>
+
+<p class="note">
+Firestore rules-এ Admin UID whitelist করা আবশ্যক।
+শুধু HTML-এ UID/password রাখা নিরাপদ নয়।
+</p>
+
+</section>
+
+<p id="status" class="status"></p>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+
+<script>
+const firebaseConfig={
+apiKey:"AIzaSyBMxlJYhst8mVfRvuTMMhZqOiGu7bP78Co",
+authDomain:"prince-x-mods-e54ae.firebaseapp.com",
+projectId:"prince-x-mods-e54ae",
+storageBucket:"prince-x-mods-e54ae.firebasestorage.app",
+messagingSenderId:"353979873328",
+appId:"1:353979873328:web:7d7ec84c25a33af4d895f5",
+measurementId:"G-PYVF1Z2VR8"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth=firebase.auth();
+const db=firebase.firestore();
+const storage=firebase.storage();
+
 const ADMIN_UID="WNPCOp1J5MOBw9eG2RUIwo49dE43";
-function msg(t){document.getElementById("status").textContent=t}
-function login(){auth.signInWithEmailAndPassword(email.value.trim(),password.value).then(c=>{if(c.user.uid!==ADMIN_UID){auth.signOut();msg("এই account Admin UID নয়।");return}loginBox.style.display="none";panel.style.display="block";loadSettings();loadItems();msg("Login success!")}).catch(e=>msg(e.message))}
-function logout(){auth.signOut();panel.style.display="none";loginBox.style.display="block";msg("Logged out")}
-function saveSettings(){let s={siteTitle:siteTitle.value,welcome:welcome.value,heading:heading.value,footer:footer.value,pageColor:pageColor.value,cardColor:cardColor.value,buttonColor:buttonColor.value,textColor:textColor.value,accentColor:accentColor.value,avatarUrl:avatarUrl.value,notice:notice.value,noticeUrl:noticeUrl.value};db.collection("siteSettings").doc("main").set(s,{merge:true}).then(()=>msg("Design saved!")).catch(e=>msg(e.message))}
-function loadSettings(){db.collection("siteSettings").doc("main").get().then(d=>{if(d.exists){let s=d.data();Object.keys(s).forEach(k=>{if(document.getElementById(k))document.getElementById(k).value=s[k]})}msg("Settings loaded")}).catch(e=>msg(e.message))}
-function addItem(){let t=document.getElementById("itemTitle").value.trim(),u=document.getElementById("itemUrl").value.trim();if(!t||!u||!u.startsWith("https://"))return msg("Title ও https URL দাও");db.collection("downloads").add({title:t,url:u,createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(()=>{document.getElementById("itemTitle").value="";document.getElementById("itemUrl").value="";msg("Download added!");loadItems()}).catch(e=>msg(e.message))}
-function uploadAndAdd(){let t=document.getElementById("itemTitle").value.trim(),f=document.getElementById("uploadFile").files[0];if(!t||!f)return msg("App title ও APK/ZIP ফাইল নির্বাচন করো");if(f.size>100*1024*1024)return msg("ফাইল 100 MB-এর বেশি। ছোট ফাইল বেছে নাও");if(!/\.(apk|zip|xapk|apks)$/i.test(f.name))return msg("শুধু APK, ZIP, XAPK বা APKS ফাইল Upload করা যাবে");let safe=f.name.replace(/[^a-zA-Z0-9._-]/g,"_");let path="downloads/"+Date.now()+"_"+safe;msg("Upload শুরু হয়েছে… ফাইল বড় হলে সময় লাগবে");let task=storage.ref(path).put(f,{contentType:f.type||"application/octet-stream"});task.on("state_changed",s=>{let pct=Math.round(s.bytesTransferred/s.totalBytes*100);msg("Uploading: "+pct+"%")},e=>msg("Upload Error: "+e.message),()=>{task.snapshot.ref.getDownloadURL().then(u=>db.collection("downloads").add({title:t,url:u,fileName:f.name,storagePath:path,createdAt:firebase.firestore.FieldValue.serverTimestamp()})).then(()=>{document.getElementById("itemTitle").value="";document.getElementById("uploadFile").value="";msg("File uploaded & Download button added!");loadItems()}).catch(e=>msg("Database Error: "+e.message))})}
-function loadItems(){db.collection("downloads").orderBy("createdAt","desc").get().then(s=>{items.innerHTML="";s.forEach(d=>{let x=d.data(),div=document.createElement("div");div.className="item";let n=document.createElement("b");n.textContent=x.title;let p=document.createElement("p");p.textContent=x.url;let b=document.createElement("button");b.className="del";b.textContent="Delete";b.onclick=()=>{if(confirm("Delete this item?"))db.collection("downloads").doc(d.id).delete().then(loadItems).catch(e=>msg(e.message))};div.append(n,p,b);items.append(div)})}).catch(e=>msg(e.message))}
-auth.onAuthStateChanged(u=>{if(u&&u.uid===ADMIN_UID){loginBox.style.display="none";panel.style.display="block";loadSettings();loadItems()}});
-</script></body></html>
+
+function msg(t){
+document.getElementById("status").textContent=t;
+}
+
+function login(){
+auth.signInWithEmailAndPassword(
+document.getElementById("email").value.trim(),
+document.getElementById("password").value
+).then(c=>{
+if(c.user.uid!==ADMIN_UID){
+auth.signOut();
+msg("এই account Admin UID নয়।");
+return;
+}
+
+document.getElementById("loginBox").style.display="none";
+document.getElementById("panel").style.display="block";
+
+loadSettings();
+loadItems();
+msg("Login success!");
+
+}).catch(e=>msg("LOGIN ERROR: "+e.code+" - "+e.message));
+}
+
+function logout(){
+auth.signOut();
+document.getElementById("panel").style.display="none";
+document.getElementById("loginBox").style.display="block";
+msg("Logged out");
+}
+
+/* UPDATED SAVE FUNCTION */
+async function saveSettings(){
+try{
+msg("Saving design...");
+
+const s={
+siteTitle:document.getElementById("siteTitle").value,
+welcome:document.getElementById("welcome").value,
+heading:document.getElementById("heading").value,
+footer:document.getElementById("footer").value,
+pageColor:document.getElementById("pageColor").value,
+cardColor:document.getElementById("cardColor").value,
+buttonColor:document.getElementById("buttonColor").value,
+textColor:document.getElementById("textColor").value,
+accentColor:document.getElementById("accentColor").value,
+avatarUrl:document.getElementById("avatarUrl").value.trim(),
+notice:document.getElementById("notice").value,
+noticeUrl:document.getElementById("noticeUrl").value.trim()
+};
+
+if(!auth.currentUser){
+msg("SAVE ERROR: Admin login নেই।");
+return;
+}
+
+if(auth.currentUser.uid!==ADMIN_UID){
+msg("SAVE ERROR: Admin UID mismatch!");
+return;
+}
+
+await db.collection("siteSettings")
+.doc("main")
+.set(s,{merge:true});
+
+msg("SUCCESS: Design saved!");
+
+}catch(e){
+msg("SAVE ERROR: "+e.code+" - "+e.message);
+}
+}
+
+function loadSettings(){
+db.collection("siteSettings").doc("main").get()
+.then(d=>{
+if(d.exists){
+let s=d.data();
+
+Object.keys(s).forEach(k=>{
+let el=document.getElementById(k);
+if(el && s[k]!=null){
+el.value=s[k];
+}
+});
+}
+
+msg("Settings loaded");
+
+}).catch(e=>{
+msg("LOAD ERROR: "+e.code+" - "+e.message);
+});
+}
+
+function addItem(){
+let t=document.getElementById("itemTitle").value.trim();
+let u=document.getElementById("itemUrl").value.trim();
+
+if(!t||!u||!u.startsWith("https://")){
+return msg("Title ও https URL দাও");
+}
+
+db.collection("downloads").add({
+title:t,
+url:u,
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+}).then(()=>{
+document.getElementById("itemTitle").value="";
+document.getElementById("itemUrl").value="";
+msg("Download added!");
+loadItems();
+}).catch(e=>{
+msg("ADD ERROR: "+e.code+" - "+e.message);
+});
+}
+
+function uploadAndAdd(){
+let t=document.getElementById("itemTitle").value.trim();
+let f=document.getElementById("uploadFile").files[0];
+
+if(!t||!f){
+return msg("App title ও APK/ZIP ফাইল নির্বাচন করো");
+}
+
+if(f.size>100*1024*1024){
+return msg("ফাইল 100 MB-এর বেশি। ছোট ফাইল বেছে নাও");
+}
+
+if(!/\.(apk|zip|xapk|apks)$/i.test(f.name)){
+return msg("শুধু APK, ZIP, XAPK বা APKS ফাইল Upload করা যাবে");
+}
+
+let safe=f.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+let path="downloads/"+Date.now()+"_"+safe;
+
+msg("Upload শুরু হয়েছে…");
+
+let task=storage.ref(path).put(f,{
+contentType:f.type||"application/octet-stream"
+});
+
+task.on("state_changed",s=>{
+let pct=Math.round(s.bytesTransferred/s.totalBytes*100);
+msg("Uploading: "+pct+"%");
+},e=>{
+msg("UPLOAD ERROR: "+e.code+" - "+e.message);
+},()=>{
+task.snapshot.ref.getDownloadURL()
+.then(u=>{
+return db.collection("downloads").add({
+title:t,
+url:u,
+fileName:f.name,
+storagePath:path,
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+})
+.then(()=>{
+document.getElementById("itemTitle").value="";
+document.getElementById("uploadFile").value="";
+msg("File uploaded & Download button added!");
+loadItems();
+})
+.catch(e=>{
+msg("DATABASE ERROR: "+e.code+" - "+e.message);
+});
+});
+}
+
+function loadItems(){
+db.collection("downloads")
+.orderBy("createdAt","desc")
+.get()
+.then(s=>{
+document.getElementById("items").innerHTML="";
+
+s.forEach(d=>{
+let x=d.data();
+
+let div=document.createElement("div");
+div.className="item";
+
+let n=document.createElement("b");
+n.textContent=x.title;
+
+let p=document.createElement("p");
+p.textContent=x.url;
+
+let b=document.createElement("button");
+b.className="del";
+b.textContent="Delete";
+
+b.onclick=()=>{
+if(confirm("Delete this item?")){
+db.collection("downloads").doc(d.id).delete()
+.then(loadItems)
+.catch(e=>msg("DELETE ERROR: "+e.code+" - "+e.message));
+}
+};
+
+div.append(n,p,b);
+document.getElementById("items").append(div);
+});
+})
+.catch(e=>{
+msg("ITEM LOAD ERROR: "+e.code+" - "+e.message);
+});
+}
+
+auth.onAuthStateChanged(u=>{
+if(u&&u.uid===ADMIN_UID){
+document.getElementById("loginBox").style.display="none";
+document.getElementById("panel").style.display="block";
+loadSettings();
+loadItems();
+}
+});
+</script>
+</body>
+</html>
